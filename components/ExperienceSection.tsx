@@ -9,6 +9,14 @@ export function ExperienceSection() {
 
   const timelineData = [
     {
+      id: 0,
+      title: t("expItem0Title"),
+      company: "Agência B5 (marketing.b5)",
+      date: t("expItem0Date"),
+      description: t("expItem0Desc"),
+      icon: Briefcase,
+    },
+    {
       id: 1,
       title: t("expItem1Title"),
       company: "UniFio",
@@ -46,6 +54,7 @@ export function ExperienceSection() {
     { id: 1, title: t("comp1Title"), entity: "Udemy", hours: "120h" },
     { id: 2, title: t("comp2Title"), entity: "Fundação Bradesco", hours: "16h" },
     { id: 3, title: t("comp3Title"), entity: "Fundação Bradesco", hours: "2h" },
+    { id: 4, title: t("comp4Title"), entity: "Escola Virtual Gov", hours: "244h" },
   ];
 
   return (

@@ -44,6 +44,18 @@ export function ContactSection() {
                 </div>
                 <span className="font-medium">kaioaugustofreire@gmail.com</span>
               </a>
+              <a
+                href="https://wa.me/5543991268002"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-4 text-text/80 hover:text-accent transition-colors group focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-accent focus:outline-none rounded-md w-fit"
+                aria-label="Conversar com Kaio Freire no WhatsApp"
+              >
+                <div className="p-3 rounded-full bg-surface/50 border border-zinc-200 dark:border-zinc-800 group-hover:border-accent/50 dark:group-hover:border-accent/50 transition-colors" aria-hidden="true">
+                  <Phone className="w-5 h-5" />
+                </div>
+                <span className="font-medium">+55 (43) 99126-8002</span>
+              </a>
             </div>
 
             <div className="flex items-center gap-4" aria-label="Redes sociais">
