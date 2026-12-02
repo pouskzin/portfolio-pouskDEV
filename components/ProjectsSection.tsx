@@ -8,15 +8,59 @@ import { useLanguage } from "@/hooks/useLanguage";
 export function ProjectsSection() {
   const { t } = useLanguage();
 
-  const projects = [
+  type ProjectStatus = "production" | "development" | null;
+
+  const projects: {
+    id: number;
+    title: string;
+    description: string;
+    techs: string[];
+    imageUrl: string;
+    repoUrl: string;
+    deployUrl: string;
+    status: ProjectStatus;
+    imagePosition?: string;
+  }[] = [
     {
       id: 4,
       title: t("proj4Title"),
       description: t("proj4Desc"),
       techs: ["Next.js", "TypeScript", "Tailwind CSS", "Firebase", "Upstash", "Sentry"],
+      imageUrl: "/projects/sempresobra.jpg",
+      repoUrl: "#",
+      deployUrl: "https://sempresobra.com.br",
+      status: "production"
+    },
+    {
+      id: 3,
+      title: t("proj3Title"),
+      description: t("proj3Desc"),
+      techs: ["React", "Vite", "Supabase", "PostgreSQL", "Vercel"],
+      imageUrl: "/projects/coitz-barbearia.jpg",
+      imagePosition: "object-left",
+      repoUrl: "#",
+      deployUrl: "https://coitz-barbearia.vercel.app",
+      status: "production"
+    },
+    {
+      id: 5,
+      title: t("proj5Title"),
+      description: t("proj5Desc"),
+      techs: ["Next.js", "Firebase Firestore", "Firebase Admin SDK", "Cloudinary"],
       imageUrl: "",
       repoUrl: "#",
-      deployUrl: "https://sempresobra.com.br"
+      deployUrl: "#",
+      status: "development"
+    },
+    {
+      id: 2,
+      title: t("proj2Title"),
+      description: t("proj2Desc"),
+      techs: ["Java", "Spring Boot", "REST API", "PostgreSQL", "Docker"],
+      imageUrl: "",
+      repoUrl: "https://github.com/pouskzin/API-de-Gerenciamento-de-Tarefas-To-Do-List-2.0-",
+      deployUrl: "#",
+      status: null
     },
     {
       id: 1,
@@ -25,25 +69,8 @@ export function ProjectsSection() {
       techs: ["PHP", "MySQL", "MVC", "Webhooks"],
       imageUrl: "",
       repoUrl: "https://github.com/pouskzin/Pkz-Sneakers",
-      deployUrl: "#"
-    },
-    {
-      id: 2,
-      title: t("proj2Title"),
-      description: t("proj2Desc"),
-      techs: ["Java", "Spring Boot", "REST API", "PostgreSQL"],
-      imageUrl: "",
-      repoUrl: "https://github.com/pouskzin/API-de-Gerenciamento-de-Tarefas-To-Do-List-2.0-",
-      deployUrl: "#"
-    },
-    {
-      id: 3,
-      title: t("proj3Title"),
-      description: t("proj3Desc"),
-      techs: ["Next.js", "TypeScript", "Tailwind CSS", "UX/UI"],
-      imageUrl: "",
-      repoUrl: "#",
-      deployUrl: "https://coitz-barbearia.vercel.app"
+      deployUrl: "#",
+      status: null
     }
   ];
 
@@ -82,7 +109,12 @@ export function ProjectsSection() {
                 aria-hidden="true"
               >
                 {project.imageUrl ? (
-                  <img src={project.imageUrl} alt={`Captura de tela do projeto ${project.title}`} className="w-full h-full object-cover" />
+                  <img
+                    src={project.imageUrl}
+                    alt={`Captura de tela do projeto ${project.title}`}
+                    loading="lazy"
+                    className={`absolute inset-0 w-full h-full object-cover ${project.imagePosition ?? "object-center"} group-hover:scale-[1.02] transition-transform duration-500`}
+                  />
                 ) : (
                   <div className="flex flex-col items-center gap-3 text-text/30 group-hover:text-text/50 transition-colors">
                     <FaGithub className="w-12 h-12" />
@@ -93,6 +125,21 @@ export function ProjectsSection() {
 
               {/* Informações */}
               <div className="w-full md:w-1/2 p-8 md:p-12 lg:p-16 flex flex-col justify-center">
+                {project.status && (
+                  <span
+                    className={`inline-flex w-fit items-center gap-2 mb-4 px-3 py-1 rounded-full text-xs font-mono font-semibold uppercase tracking-widest border ${
+                      project.status === "production"
+                        ? "border-green-500/40 bg-green-500/10 text-green-600 dark:text-green-400"
+                        : "border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-400"
+                    }`}
+                  >
+                    <span
+                      className={`h-1.5 w-1.5 rounded-full ${project.status === "production" ? "bg-green-500" : "bg-amber-500"}`}
+                      aria-hidden="true"
+                    />
+                    {project.status === "production" ? t("projectsInProduction") : t("projectsInDevelopment")}
+                  </span>
+                )}
                 <h3 className="text-2xl md:text-3xl font-bold text-text mb-5 group-hover:text-accent transition-colors">
                   {project.title}
                 </h3>

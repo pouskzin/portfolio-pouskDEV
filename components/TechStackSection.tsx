@@ -9,15 +9,19 @@ export function TechStackSection() {
   const techCategories = [
     {
       title: t("techCatBackend"),
-      skills: ["Java", "Spring Boot", "PHP"],
+      skills: ["Java", "Spring Boot", "Node.js", "TypeScript", "PHP", "REST APIs"],
     },
     {
       title: t("techCatFrontend"),
-      skills: ["HTML5", "CSS3", "JavaScript"],
+      skills: ["Next.js", "React", "TypeScript", "JavaScript (ES6+)", "Tailwind CSS", "HTML5", "CSS3"],
     },
     {
       title: t("techCatDb"),
-      skills: ["MySQL", "PostgreSQL"],
+      skills: ["PostgreSQL", "MySQL", "Firebase (Firestore)", "Supabase", "Redis"],
+    },
+    {
+      title: t("techCatCloud"),
+      skills: ["Docker", "Git", "GitHub", "Vercel", "Netlify"],
     },
   ];
 
@@ -37,7 +41,7 @@ export function TechStackSection() {
           </p>
         </motion.div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-12">
           {techCategories.map((category, idx) => (
             <motion.div
               key={category.title}

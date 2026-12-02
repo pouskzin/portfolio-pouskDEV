@@ -59,12 +59,27 @@ export function AboutSection() {
               </figure>
             </motion.div>
 
-            {/* Espaço Vazio Decorativo para manter a integridade do Grid */}
+            {/* Card 4: Quadrado (Destaques) */}
             <motion.div
               variants={fadeUpVariants}
-              className="hidden sm:block sm:col-span-1 rounded-2xl border border-dashed border-zinc-300 dark:border-zinc-700/50 opacity-50"
-              aria-hidden="true"
-            />
+              className="sm:col-span-1 bg-surface/10 backdrop-blur-sm border border-zinc-200 dark:border-zinc-800/50 rounded-2xl p-8 flex flex-col justify-center gap-5 transition-colors hover:bg-surface/20 hover:border-accent/50 dark:hover:border-accent/50"
+            >
+              <h3 className="font-mono text-sm uppercase tracking-widest text-text/60">{t("aboutHighlightsTitle")}</h3>
+              <ul className="flex flex-col gap-4">
+                <li className="flex items-baseline gap-3">
+                  <span className="text-3xl font-bold text-accent">2</span>
+                  <span className="text-text/80 text-sm">{t("aboutHighlight1")}</span>
+                </li>
+                <li className="flex items-center gap-3">
+                  <span className="h-2 w-2 rounded-full bg-accent shrink-0" aria-hidden="true" />
+                  <span className="text-text/80 text-sm">{t("aboutHighlight2")}</span>
+                </li>
+                <li className="flex items-center gap-3">
+                  <span className="h-2 w-2 rounded-full bg-accent shrink-0" aria-hidden="true" />
+                  <span className="text-text/80 text-sm">{t("aboutHighlight3")}</span>
+                </li>
+              </ul>
+            </motion.div>
           </div>
 
           {/* Card 3: Vertical (Ferramentas de Infraestrutura) */}
