@@ -1,191 +1,226 @@
 "use client";
 
-import { motion, Variants } from "framer-motion";
-import { ExternalLink } from "lucide-react";
+import Image from "next/image";
+import { useEffect, useState } from "react";
+import { ArrowUpRight, Maximize2, X, Info } from "lucide-react";
 import { FaGithub } from "react-icons/fa";
 import { useLanguage } from "@/hooks/useLanguage";
+import { CONTACT, PROJECTS, type Project, type ProjectCategory } from "@/lib/content";
+import { SectionHeader } from "@/components/SectionHeader";
 
-export function ProjectsSection() {
+type Filter = "all" | ProjectCategory;
+
+function StatusPill({ project }: { project: Project }) {
   const { t } = useLanguage();
+  const live = project.status === "live";
+  return (
+    <span
+      className={`rounded-full border px-2.5 py-0.5 font-mono text-[11px] ${
+        live ? "border-ok/40 text-ok" : "border-yellow-500/40 text-yellow-500"
+      }`}
+    >
+      ● {live ? t("projectLive") : t("projectWip")}
+    </span>
+  );
+}
 
-  type ProjectStatus = "production" | "development" | null;
+function Tags({ tags }: { tags: string[] }) {
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      {tags.map((tag) => (
+        <span key={tag} className="rounded-md border border-line bg-surface-2 px-2 py-0.5 font-mono text-xs text-muted">
+          {tag}
+        </span>
+      ))}
+    </div>
+  );
+}
 
-  const projects: {
-    id: number;
-    title: string;
-    description: string;
-    techs: string[];
-    imageUrl: string;
-    repoUrl: string;
-    deployUrl: string;
-    status: ProjectStatus;
-    imagePosition?: string;
-  }[] = [
-    {
-      id: 4,
-      title: t("proj4Title"),
-      description: t("proj4Desc"),
-      techs: ["Next.js", "TypeScript", "Tailwind CSS", "Firebase", "Upstash", "Sentry"],
-      imageUrl: "/projects/sempresobra.jpg",
-      repoUrl: "#",
-      deployUrl: "https://sempresobra.com.br",
-      status: "production"
-    },
-    {
-      id: 3,
-      title: t("proj3Title"),
-      description: t("proj3Desc"),
-      techs: ["React", "Vite", "Supabase", "PostgreSQL", "Vercel"],
-      imageUrl: "/projects/coitz-barbearia.jpg",
-      imagePosition: "object-left",
-      repoUrl: "#",
-      deployUrl: "https://coitz-barbearia.vercel.app",
-      status: "production"
-    },
-    {
-      id: 5,
-      title: t("proj5Title"),
-      description: t("proj5Desc"),
-      techs: ["Next.js", "Firebase Firestore", "Firebase Admin SDK", "Cloudinary"],
-      imageUrl: "",
-      repoUrl: "#",
-      deployUrl: "#",
-      status: "development"
-    },
-    {
-      id: 2,
-      title: t("proj2Title"),
-      description: t("proj2Desc"),
-      techs: ["Java", "Spring Boot", "REST API", "PostgreSQL", "Docker"],
-      imageUrl: "",
-      repoUrl: "https://github.com/pouskzin/API-de-Gerenciamento-de-Tarefas-To-Do-List-2.0-",
-      deployUrl: "#",
-      status: null
-    },
-    {
-      id: 1,
-      title: t("proj1Title"),
-      description: t("proj1Desc"),
-      techs: ["PHP", "MySQL", "MVC", "Webhooks"],
-      imageUrl: "",
-      repoUrl: "https://github.com/pouskzin/Pkz-Sneakers",
-      deployUrl: "#",
-      status: null
-    }
-  ];
+function Screenshot({ project, className = "relative" }: { project: Project; className?: string }) {
+  const { t } = useLanguage();
+  return (
+    <div className={`overflow-hidden bg-surface-2 ${className}`}>
+      <div className="absolute inset-0 opacity-25" style={{ background: `linear-gradient(135deg, ${project.color}, transparent 65%)` }} />
+      {project.image ? (
+        <Image
+          src={project.image}
+          alt={project.name}
+          fill
+          sizes="(max-width: 768px) 100vw, 640px"
+          className="object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
+        />
+      ) : (
+        <span className="absolute inset-0 grid place-items-center font-mono text-xs text-dim">{t("projectWip")}</span>
+      )}
+    </div>
+  );
+}
 
-  const fadeUpVariants: Variants = {
-    hidden: { opacity: 0, y: 40 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.6 } }
-  };
+function ProjectModal({ project, onClose }: { project: Project; onClose: () => void }) {
+  const { t, language } = useLanguage();
+  const text = project.text[language];
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [onClose]);
 
   return (
-    <section id="projetos" className="container mx-auto px-4 py-24 md:py-32">
-      <motion.div
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, margin: "-100px" }}
-        variants={{
-          hidden: { opacity: 0 },
-          visible: { opacity: 1, transition: { staggerChildren: 0.2 } }
-        }}
-        className="max-w-6xl mx-auto"
-      >
-        <h2 className="text-4xl md:text-5xl font-bold text-text mb-16 tracking-tight text-center md:text-left">
-          {t("projectsTitle")}<span className="text-accent">.</span>
-        </h2>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onClick={onClose} role="dialog" aria-modal="true" aria-label={project.name}>
+      <div className="relative max-h-[90vh] w-full max-w-3xl overflow-auto rounded-2xl border border-line bg-surface" onClick={(e) => e.stopPropagation()}>
+        <button
+          onClick={onClose}
+          className="absolute right-3 top-3 z-10 grid h-9 w-9 place-items-center rounded-full border border-line bg-background text-text"
+          aria-label={t("projectClose")}
+        >
+          <X className="h-4 w-4" />
+        </button>
+        {project.image && <Screenshot project={project} className="relative aspect-[16/9] border-b border-line" />}
+        <div className="flex flex-col gap-3 p-6 md:p-7">
+          <div className="flex items-center justify-between gap-3">
+            <StatusPill project={project} />
+            <span className="text-xs text-dim">{text.kind}</span>
+          </div>
+          <h3 className="text-2xl font-extrabold tracking-tight">{project.name}</h3>
+          <p className="text-muted">{text.summary}</p>
+          <h4 className="mt-2 text-xs font-semibold uppercase tracking-wider text-dim">{t("projectHighlights")}</h4>
+          <ul className="flex flex-col gap-1.5 text-muted">
+            {text.highlights.map((h) => (
+              <li key={h}><span className="text-accent-soft">→ </span>{h}</li>
+            ))}
+          </ul>
+          <h4 className="mt-2 text-xs font-semibold uppercase tracking-wider text-dim">Stack</h4>
+          <Tags tags={project.tags} />
+          {text.note && (
+            <p className="flex items-center gap-2 rounded-lg border border-line bg-surface-2 px-3 py-2.5 text-sm text-muted">
+              <Info className="h-4 w-4 shrink-0" aria-hidden="true" /> {text.note}
+            </p>
+          )}
+          <div className="mt-3 flex flex-wrap gap-2.5">
+            {project.url && (
+              <a href={project.url} target="_blank" rel="noopener noreferrer" className="inline-flex h-11 items-center gap-2 rounded-xl bg-text px-4 text-sm font-semibold text-background hover:opacity-90">
+                {t("projectOpenSite")} <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              </a>
+            )}
+            <button onClick={onClose} className="inline-flex h-11 items-center rounded-xl border border-line px-4 text-sm font-semibold hover:border-text">
+              {t("projectClose")}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
 
-        <div className="flex flex-col gap-16" aria-label="Lista de estudos de caso e projetos">
-          {projects.map((project, index) => (
-              <motion.div
-                key={project.id}
-                variants={fadeUpVariants}
-                className={`flex flex-col ${index % 2 !== 0 ? 'md:flex-row-reverse' : 'md:flex-row'} gap-0 bg-surface/5 border border-zinc-200 dark:border-zinc-800/50 rounded-[2rem] overflow-hidden group hover:bg-surface/10 hover:border-accent/50 dark:hover:border-accent/50 transition-all focus-within:ring-2 focus-within:ring-accent`}
-                tabIndex={0}
-              >
-              {/* Imagem / Mockup */}
-              <div
-                className={`w-full md:w-1/2 bg-background min-h-[320px] flex flex-col items-center justify-center relative overflow-hidden transition-colors ${index % 2 !== 0 ? 'md:border-l border-zinc-200 dark:border-zinc-800/50' : 'md:border-r border-zinc-200 dark:border-zinc-800/50'}`}
-                aria-hidden="true"
-              >
-                {project.imageUrl ? (
-                  <img
-                    src={project.imageUrl}
-                    alt={`Captura de tela do projeto ${project.title}`}
-                    loading="lazy"
-                    className={`absolute inset-0 w-full h-full object-cover ${project.imagePosition ?? "object-center"} group-hover:scale-[1.02] transition-transform duration-500`}
-                  />
-                ) : (
-                  <div className="flex flex-col items-center gap-3 text-text/30 group-hover:text-text/50 transition-colors">
-                    <FaGithub className="w-12 h-12" />
-                    <span className="font-mono text-sm uppercase tracking-widest">{t("projectsMockupImg")}</span>
-                  </div>
-                )}
-              </div>
+export function ProjectsSection() {
+  const { t, language } = useLanguage();
+  const [filter, setFilter] = useState<Filter>("all");
+  const [open, setOpen] = useState<Project | null>(null);
 
-              {/* Informações */}
-              <div className="w-full md:w-1/2 p-8 md:p-12 lg:p-16 flex flex-col justify-center">
-                {project.status && (
-                  <span
-                    className={`inline-flex w-fit items-center gap-2 mb-4 px-3 py-1 rounded-full text-xs font-mono font-semibold uppercase tracking-widest border ${
-                      project.status === "production"
-                        ? "border-green-500/40 bg-green-500/10 text-green-600 dark:text-green-400"
-                        : "border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-400"
-                    }`}
-                  >
-                    <span
-                      className={`h-1.5 w-1.5 rounded-full ${project.status === "production" ? "bg-green-500" : "bg-amber-500"}`}
-                      aria-hidden="true"
-                    />
-                    {project.status === "production" ? t("projectsInProduction") : t("projectsInDevelopment")}
+  const filters: [Filter, string][] = [
+    ["all", t("filterAll")],
+    ["systems", t("filterSystems")],
+    ["sites", t("filterSites")],
+  ];
+  const list = PROJECTS.filter((p) => filter === "all" || p.category === filter);
+
+  return (
+    <section id="projetos" className="border-t border-line py-20 md:py-24">
+      <SectionHeader kicker={t("projectsKicker")} title={t("projectsTitle")} subtitle={t("projectsSubtitle")} />
+
+      <div className="mb-6 flex flex-wrap gap-2" role="tablist">
+        {filters.map(([key, label]) => (
+          <button
+            key={key}
+            role="tab"
+            aria-selected={filter === key}
+            onClick={() => setFilter(key)}
+            className={`h-8 rounded-full border px-3.5 text-[13px] font-medium transition-colors ${
+              filter === key ? "border-text bg-text text-background" : "border-line text-muted hover:text-text"
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-2">
+        {list.map((project) => {
+          const text = project.text[language];
+          const featured = project.featured && filter === "all";
+          return (
+            <article
+              key={project.id}
+              tabIndex={0}
+              onClick={() => setOpen(project)}
+              onKeyDown={(e) => e.key === "Enter" && setOpen(project)}
+              className={`group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-line bg-surface transition-all hover:-translate-y-0.5 hover:border-accent/60 ${
+                featured ? "md:col-span-2 md:flex-row" : ""
+              }`}
+            >
+              <div className={`relative ${featured ? "aspect-[16/9] md:aspect-auto md:min-h-[320px] md:flex-[1.2] md:border-r" : "aspect-[16/9]"} border-b border-line md:border-b-0`}>
+                <Screenshot project={project} className="absolute inset-0" />
+                {project.image && (
+                  <span className="absolute bottom-2.5 right-2.5 flex items-center gap-1.5 rounded-full bg-black/70 px-2.5 py-1 text-xs font-medium text-white opacity-0 transition-opacity group-hover:opacity-100">
+                    {t("projectViewDetails")} <Maximize2 className="h-3 w-3" aria-hidden="true" />
                   </span>
                 )}
-                <h3 className="text-2xl md:text-3xl font-bold text-text mb-5 group-hover:text-accent transition-colors">
-                  {project.title}
-                </h3>
-                <p className="text-text/70 leading-relaxed text-lg mb-8">
-                  {project.description}
-                </p>
-
-                <div className="flex flex-wrap gap-2 mb-10" aria-label="Tecnologias utilizadas">
-                  {project.techs.map(tech => (
-                    <span key={tech} className="px-3 py-1.5 rounded-md bg-surface/10 border border-zinc-200 dark:border-zinc-800/50 text-text/90 text-xs font-mono font-medium uppercase tracking-widest">
-                      {tech}
-                    </span>
-                  ))}
+              </div>
+              <div className={`flex flex-1 flex-col gap-3 p-5 md:p-6 ${featured ? "" : "border-t border-line md:border-t-0"}`}>
+                <div className="flex items-center justify-between gap-3">
+                  <StatusPill project={project} />
+                  <span className="text-xs text-dim">{featured ? t("projectFeatured") : text.kind}</span>
                 </div>
-
-                <div className="flex flex-wrap gap-4 mt-auto">
-                  {project.repoUrl !== "#" && (
+                <h3 className="text-xl font-bold tracking-tight">{project.name}</h3>
+                <p className="text-sm text-muted">{text.summary}</p>
+                {featured && (
+                  <ul className="flex flex-col gap-1.5 text-sm text-muted">
+                    {text.highlights.map((h) => (
+                      <li key={h}><span className="text-accent-soft">→ </span>{h}</li>
+                    ))}
+                  </ul>
+                )}
+                <Tags tags={project.tags} />
+                <div className="mt-auto flex items-center gap-4 pt-1 text-sm font-semibold">
+                  {project.url ? (
                     <a
-                      href={project.repoUrl}
+                      href={project.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800/50 bg-surface/5 hover:bg-surface/20 text-text font-medium transition-colors text-sm focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-accent focus:outline-none font-mono"
-                      aria-label={`Ver repositório do projeto ${project.title} no GitHub`}
+                      onClick={(e) => e.stopPropagation()}
+                      className="inline-flex items-center gap-1 text-accent-soft hover:underline"
                     >
-                      <FaGithub className="w-4 h-4" aria-hidden="true" />
-                      {t("projectsRepoBtn")}
+                      {t("projectViewSite")} <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                     </a>
+                  ) : (
+                    <span className="font-medium text-dim">{t("projectComingSoon")}</span>
                   )}
-                  {project.deployUrl !== "#" && (
-                    <a
-                      href={project.deployUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-text text-background hover:bg-text/90 font-mono font-semibold transition-colors text-sm shadow-sm focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-accent focus:outline-none"
-                      aria-label={`Acessar a versão publicada do projeto ${project.title}`}
-                    >
-                      <ExternalLink className="w-4 h-4" aria-hidden="true" />
-                      {t("projectsDeployBtn")}
-                    </a>
-                  )}
+                  <span className="ml-auto font-medium text-muted">{t("projectDetails")} →</span>
                 </div>
               </div>
-            </motion.div>
-          ))}
-        </div>
-      </motion.div>
+            </article>
+          );
+        })}
+
+        <a
+          href={CONTACT.github}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-dashed border-line px-6 py-5 text-sm text-muted transition-colors hover:border-accent hover:text-text md:col-span-2"
+        >
+          <span className="flex items-center gap-2 font-semibold text-text">
+            <FaGithub className="h-5 w-5" aria-hidden="true" /> {t("githubMoreTitle")}
+          </span>
+          <span className="flex items-center gap-1">{t("githubMoreDesc")} <ArrowUpRight className="h-4 w-4" aria-hidden="true" /></span>
+        </a>
+      </div>
+
+      {open && <ProjectModal project={open} onClose={() => setOpen(null)} />}
     </section>
   );
 }

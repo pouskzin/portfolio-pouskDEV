@@ -1,159 +1,113 @@
 "use client";
 
-import { motion, Variants } from "framer-motion";
-import { Mail, Phone, Send } from "lucide-react";
-import { FaGithub, FaLinkedin } from "react-icons/fa";
+import { useState } from "react";
+import { ArrowUpRight, Copy, Download, Mail, Send } from "lucide-react";
+import { FaGithub, FaLinkedin, FaWhatsapp } from "react-icons/fa";
 import { useLanguage } from "@/hooks/useLanguage";
+import { CONTACT } from "@/lib/content";
+
+type Status = "idle" | "sending" | "sent" | "error";
 
 export function ContactSection() {
   const { t } = useLanguage();
+  const [copied, setCopied] = useState(false);
+  const [status, setStatus] = useState<Status>("idle");
 
-  const fadeUpVariants: Variants = {
-    hidden: { opacity: 0, y: 30 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.6 } }
+  const copyEmail = async () => {
+    await navigator.clipboard?.writeText(CONTACT.email);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1800);
   };
 
+  const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setStatus("sending");
+    try {
+      const res = await fetch("https://formspree.io/f/xzdnozgz", {
+        method: "POST",
+        body: new FormData(e.currentTarget),
+        headers: { Accept: "application/json" },
+      });
+      if (!res.ok) throw new Error();
+      setStatus("sent");
+      e.currentTarget.reset();
+    } catch {
+      setStatus("error");
+    }
+  };
+
+  const row =
+    "flex items-center justify-between gap-3 rounded-xl border border-line bg-background px-4 py-3.5 text-sm font-medium transition-colors hover:border-accent";
+  const input =
+    "w-full rounded-xl border border-line bg-background px-4 py-3 text-sm text-text outline-none transition-colors placeholder:text-dim focus:border-accent";
+
   return (
-    <section id="contato" className="py-24 md:py-32 bg-background border-t border-zinc-200 dark:border-zinc-800/50">
-      <div className="container mx-auto px-4 max-w-6xl">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-16 md:gap-8">
+    <section id="contato" className="border-t border-line py-20 md:py-24">
+      <div className="grid gap-10 rounded-3xl border border-line bg-surface bg-[radial-gradient(ellipse_at_top_right,var(--accent-bg),transparent_60%)] p-7 md:grid-cols-2 md:p-12">
+        <div>
+          <h2 className="text-[clamp(28px,3.6vw,42px)] font-extrabold leading-[1.1] tracking-[-0.03em]">{t("contactTitle")}</h2>
+          <p className="mt-3 text-muted">{t("contactDesc")}</p>
 
-          {/* Coluna Esquerda: Informações de Contato */}
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-100px" }}
-            variants={fadeUpVariants}
-            className="flex flex-col justify-center"
-          >
-            <h2 className="text-4xl md:text-5xl font-bold text-text mb-6 tracking-tight">
-              {t("contactTitle")}<span className="text-accent">{t("contactTitleHighlight")}.</span>
-            </h2>
-            <p className="text-text/70 text-lg mb-12 max-w-md leading-relaxed font-mono">
-              {t("contactDesc")}
-            </p>
-
-            <div className="flex flex-col gap-6 mb-12" aria-label="Canais de comunicação direta">
-              <a
-                href="mailto:kaioaugustofreire@gmail.com"
-                className="flex items-center gap-4 text-text/80 hover:text-accent transition-colors group focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-accent focus:outline-none rounded-md w-fit"
-                aria-label="Enviar e-mail para Kaio Freire"
-              >
-                <div className="p-3 rounded-full bg-surface/50 border border-zinc-200 dark:border-zinc-800 group-hover:border-accent/50 dark:group-hover:border-accent/50 transition-colors" aria-hidden="true">
-                  <Mail className="w-5 h-5" />
-                </div>
-                <span className="font-medium">kaioaugustofreire@gmail.com</span>
+          <div className="mt-7 flex flex-col gap-2.5">
+            <button onClick={copyEmail} className={`${row} text-left`}>
+              <span className="flex items-center gap-2.5"><Mail className="h-4 w-4" aria-hidden="true" /> {CONTACT.email}</span>
+              <span className="flex items-center gap-1 font-mono text-xs text-dim">
+                {copied ? t("contactCopied") : <><Copy className="h-3.5 w-3.5" aria-hidden="true" /> {t("contactCopy")}</>}
+              </span>
+            </button>
+            <a href={CONTACT.linkedin} target="_blank" rel="noopener noreferrer" className={row}>
+              <span className="flex items-center gap-2.5"><FaLinkedin className="h-4 w-4" aria-hidden="true" /> LinkedIn</span>
+              <span className="font-mono text-xs text-dim">/in/kaio-freire ↗</span>
+            </a>
+            <a href={CONTACT.github} target="_blank" rel="noopener noreferrer" className={row}>
+              <span className="flex items-center gap-2.5"><FaGithub className="h-4 w-4" aria-hidden="true" /> GitHub</span>
+              <span className="font-mono text-xs text-dim">/pouskzin ↗</span>
+            </a>
+            <a href={CONTACT.whatsapp} target="_blank" rel="noopener noreferrer" className={row}>
+              <span className="flex items-center gap-2.5"><FaWhatsapp className="h-4 w-4" aria-hidden="true" /> WhatsApp</span>
+              <span className="font-mono text-xs text-dim">+55 (43) 99126-8002 ↗</span>
+            </a>
+            <div className="grid gap-2.5 sm:grid-cols-2">
+              <a href={CONTACT.cvPt} download className={row}>
+                <span>{t("contactCvPt")}</span>
+                <Download className="h-4 w-4 text-dim" aria-hidden="true" />
               </a>
-              <a
-                href="https://wa.me/5543991268002"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-4 text-text/80 hover:text-accent transition-colors group focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-accent focus:outline-none rounded-md w-fit"
-                aria-label="Conversar com Kaio Freire no WhatsApp"
-              >
-                <div className="p-3 rounded-full bg-surface/50 border border-zinc-200 dark:border-zinc-800 group-hover:border-accent/50 dark:group-hover:border-accent/50 transition-colors" aria-hidden="true">
-                  <Phone className="w-5 h-5" />
-                </div>
-                <span className="font-medium">+55 (43) 99126-8002</span>
+              <a href={CONTACT.cvEn} download className={row}>
+                <span>{t("contactCvEn")}</span>
+                <Download className="h-4 w-4 text-dim" aria-hidden="true" />
               </a>
             </div>
-
-            <div className="flex items-center gap-4" aria-label="Redes sociais">
-              <a
-                href="https://linkedin.com/in/kaio-freire"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-3 rounded-lg bg-surface/30 border border-zinc-200 dark:border-zinc-800 text-text/80 hover:text-accent hover:bg-surface hover:border-accent/50 dark:hover:border-accent/50 transition-all focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-accent focus:outline-none"
-                aria-label="Acessar perfil no LinkedIn"
-              >
-                <FaLinkedin className="w-5 h-5" aria-hidden="true" />
-              </a>
-              <a
-                href="https://github.com/pouskzin"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-3 rounded-lg bg-surface/30 border border-zinc-200 dark:border-zinc-800 text-text/80 hover:text-accent hover:bg-surface hover:border-accent/50 dark:hover:border-accent/50 transition-all focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-accent focus:outline-none"
-                aria-label="Acessar perfil no GitHub"
-              >
-                <FaGithub className="w-5 h-5" aria-hidden="true" />
-              </a>
-            </div>
-          </motion.div>
-
-          {/* Coluna Direita: Formulário */}
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-100px" }}
-            variants={{
-              hidden: { opacity: 0, x: 20 },
-              visible: { opacity: 1, x: 0, transition: { duration: 0.6, delay: 0.2 } }
-            }}
-          >
-            <form
-              action="https://formspree.io/f/xzdnozgz"
-              method="POST"
-              className="bg-surface/5 border border-zinc-200 dark:border-zinc-800/50 hover:border-accent/50 dark:hover:border-accent/50 transition-colors rounded-3xl p-8 md:p-10 flex flex-col gap-6"
-              aria-label="Formulário de Contato"
-            >
-              <div className="flex flex-col gap-2">
-                <label htmlFor="name" className="text-sm font-semibold text-text/90">{t("contactNameLabel")}</label>
-                <input
-                  type="text"
-                  id="name"
-                  name="name"
-                  required
-                  maxLength={100}
-                  className="w-full bg-surface/10 border border-surface/30 rounded-xl px-4 py-3 text-text placeholder:text-text/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-shadow font-mono text-sm"
-                  placeholder={t("contactNamePlaceholder")}
-                  aria-label="Insira seu nome completo"
-                />
-              </div>
-
-              <div className="flex flex-col gap-2">
-                <label htmlFor="email" className="text-sm font-semibold text-text/90">{t("contactEmailLabel")}</label>
-                <input
-                  type="email"
-                  id="email"
-                  name="email"
-                  required
-                  maxLength={150}
-                  className="w-full bg-surface/10 border border-zinc-200 dark:border-zinc-800/50 rounded-xl px-4 py-3 text-text placeholder:text-text/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-shadow font-mono text-sm"
-                  placeholder={t("contactEmailPlaceholder")}
-                  aria-label="Insira seu e-mail"
-                />
-              </div>
-
-              <div className="flex flex-col gap-2">
-                <label htmlFor="message" className="text-sm font-semibold text-text/90">{t("contactMessageLabel")}</label>
-                <textarea
-                  id="message"
-                  name="message"
-                  required
-                  rows={5}
-                  maxLength={1000}
-                  className="w-full bg-surface/10 border border-zinc-200 dark:border-zinc-800/50 rounded-xl px-4 py-3 text-text placeholder:text-text/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-shadow resize-y font-mono text-sm"
-                  placeholder={t("contactMessagePlaceholder")}
-                  aria-label="Escreva sua mensagem"
-                ></textarea>
-              </div>
-
-              <button
-                type="submit"
-                className="mt-2 w-full inline-flex items-center justify-center gap-2 bg-accent text-white font-bold font-mono tracking-wider text-lg rounded-xl px-6 py-4 hover:bg-accent/90 transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-accent focus:outline-none"
-                aria-label="Enviar mensagem"
-              >
-                {t("contactSendBtn")}
-                <Send className="w-5 h-5" aria-hidden="true" />
-              </button>
-
-              <p className="text-xs text-center text-text/50 mt-2">
-                {t("contactSecurityNote")}
-              </p>
-            </form>
-          </motion.div>
-
+          </div>
         </div>
+
+        <form onSubmit={onSubmit} className="flex flex-col gap-3.5">
+          <h3 className="text-sm font-semibold text-dim">{t("contactFormTitle")}</h3>
+          <label className="flex flex-col gap-1.5 text-sm font-medium">
+            {t("contactName")}
+            <input name="name" required placeholder={t("contactNamePh")} className={input} />
+          </label>
+          <label className="flex flex-col gap-1.5 text-sm font-medium">
+            {t("contactEmail")}
+            <input name="email" type="email" required placeholder={t("contactEmailPh")} className={input} />
+          </label>
+          <label className="flex flex-col gap-1.5 text-sm font-medium">
+            {t("contactMessage")}
+            <textarea name="message" required rows={5} placeholder={t("contactMessagePh")} className={`${input} resize-none`} />
+          </label>
+          <button
+            type="submit"
+            disabled={status === "sending"}
+            className="mt-1 inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-text px-5 text-sm font-semibold text-background transition-opacity hover:opacity-90 disabled:opacity-60"
+          >
+            {status === "sending" ? t("contactSending") : t("contactSend")} <Send className="h-4 w-4" aria-hidden="true" />
+          </button>
+          {status === "sent" && <p className="text-sm text-ok" role="status">{t("contactSent")}</p>}
+          {status === "error" && (
+            <p className="flex items-center gap-1 text-sm text-red-500" role="alert">
+              {t("contactError")} <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            </p>
+          )}
+        </form>
       </div>
     </section>
   );
