@@ -14,7 +14,7 @@ const jetbrainsMono = JetBrains_Mono({
 const SITE_URL = "https://pouskdev.vercel.app";
 const SITE_TITLE = "Kaio Freire | Desenvolvedor Full-Stack & Back-End";
 const SITE_DESCRIPTION =
-  "Portfólio de Kaio Freire, Desenvolvedor Full-Stack & Back-End e estudante de Engenharia de Software. APIs REST com Java/Spring Boot e Node.js, front-end com Next.js, React e TypeScript, e produtos SaaS em produção.";
+  "Portfólio de Kaio Freire, Desenvolvedor Full-Stack & Back-End e estudante de Engenharia de Software. APIs REST com Node.js e Java/Spring Boot, front-end com Next.js, React e TypeScript, e sistemas e sites em produção. Disponível para vagas Júnior e Pleno.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -57,13 +57,13 @@ export const metadata: Metadata = {
     locale: "pt_BR",
     alternateLocale: ["en_US"],
     type: "website",
-    images: [{ url: "/projects/sempresobra.jpg", width: 1280, height: 800, alt: "Kaio Freire — Portfólio" }],
+    images: [{ url: "/projects/sempresobra.png", width: 1905, height: 921, alt: "Kaio Freire — Portfólio" }],
   },
   twitter: {
     card: "summary_large_image",
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
-    images: ["/projects/sempresobra.jpg"],
+    images: ["/projects/sempresobra.png"],
   }
 };
 

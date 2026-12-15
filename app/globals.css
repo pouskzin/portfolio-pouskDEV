@@ -4,26 +4,55 @@
 
 @layer base {
   :root {
-    --background: theme('colors.zinc.50');
-    --surface: theme('colors.white');
-    --text: theme('colors.zinc.900');
-    --accent: theme('colors.purple.600');
+    --background: #ffffff;
+    --surface: #fafafa;
+    --surface-2: #f4f4f5;
+    --line: #e4e4e7;
+    --text: #09090b;
+    --muted: #52525b;
+    --dim: #71717a;
+    --accent: #7c3aed;
+    --accent-soft: #6d28d9;
+    --accent-bg: rgba(124, 58, 237, 0.08);
+    --ok: #16a34a;
   }
 
   .dark {
-    --background: theme('colors.zinc.950');
-    --surface: theme('colors.zinc.900');
-    --text: theme('colors.zinc.50');
-    --accent: theme('colors.purple.500');
+    --background: #09090b;
+    --surface: #111114;
+    --surface-2: #18181c;
+    --line: #26262b;
+    --text: #fafafa;
+    --muted: #a1a1aa;
+    --dim: #71717a;
+    --accent: #8b5cf6;
+    --accent-soft: #a78bfa;
+    --accent-bg: rgba(139, 92, 246, 0.12);
+    --ok: #22c55e;
   }
-}
 
-@layer base {
   * {
-    @apply border-surface;
+    @apply border-line;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 72px;
   }
 
   body {
     @apply bg-background text-text font-sans antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
   }
 }
